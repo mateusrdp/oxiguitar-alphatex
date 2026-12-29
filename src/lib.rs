@@ -113,8 +113,7 @@ impl Bars {
 
     /// These bars of `score` as alphaTex.
     pub fn text(&self, score: &Score) -> oxiguitar_alphatex::Written {
-        let part = oxiguitar_alphatex::excerpt(score, self.tracks.clone(), self.bars.clone());
-        oxiguitar_alphatex::write(&part)
+        oxiguitar_alphatex::copy(score, self.tracks.clone(), self.bars.clone())
     }
 
     /// "bar 3" or "bars 3 to 5".

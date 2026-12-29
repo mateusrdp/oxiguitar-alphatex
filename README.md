@@ -13,17 +13,19 @@ In plain words: alphaTex is a way to write music as plain text, made by [alphaTa
 **Copying.** Select some bars, right-click the page and pick **Copy as alphaTex**. This is what the clipboard has then:
 
 ```text
-\tempo 96
+\defaultBarNumberDisplay hide
+\tempo (96 "" 0 hide)
 
 \track "Guitar" { instrument acousticguitarsteel }
-\chord ("F" 1 1 2 3 3 1)
-\chord ("C" 0 1 0 2 3 x)
+\tuning (E4 B3 G3 D3 A2 E2) { hide }
+\chord ("F" 1 1 2 3 3 1) { showDiagram false }
+\chord ("C" 0 1 0 2 3 x) { showDiagram false }
 \lyrics "lit-tle star, How I won-der"
 :4 2.3.4{ch "F"} 2.3 :2 0.3.2{ch "C"} |
 :4 3.4 3.4 2.4 2.4 |
 ```
 
-The copy stands on its own: it has the tuning, tempo, time signature and key those bars have in the song, with their words and chords. In [Obsidian](https://github.com/mateusrdp/oxiguitar-obsidian), put it in an `alphatex` code block and you see the score in your note.
+The copy stands on its own: it has the tuning, tempo, time signature and key those bars have in the song, with their words and chords. In [Obsidian](https://github.com/mateusrdp/oxiguitar-obsidian), paste it into an `alphatex` code block and you see those bars in your note, and nothing else: what they need but don't show in the song is in the text, hidden.
 
 **Opening.** The whole language: the header, tracks, staves, voices and drums; time and key signatures, clefs, tempos, sections, repeats, endings and jumps; dots, tuplets and grace notes; lyrics, chords, texts and dynamics; and every effect. What OxiGuitar has no place for (how wide a bar is drawn, for one) is named in the import log. A mistake in the text is shown with its line and column.
 

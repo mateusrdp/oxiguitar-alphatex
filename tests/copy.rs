@@ -4,7 +4,7 @@
 //! "Copy as alphaTex": which bars a selection means, and that they stand on
 //! their own.
 
-use oxiguitar_alphatex::{excerpt, read};
+use oxiguitar_alphatex::{Hidden, copy, excerpt, read, write};
 use oxiguitar_alphatex_plugin::{AlphaTex, Bars, COPY, copied};
 use oxiguitar_model::{NotePlace, Score, TimeSignature};
 use oxiguitar_plugin::{Host, Plugin, Position, Selection};
@@ -86,6 +86,69 @@ fn the_copied_bars_read_back_alone() {
         assert_eq!(notes(a), notes(b));
     }
     assert_eq!(copy.info.title, "", "a title belongs to the whole song");
+}
+
+/// Drawn, it is the bars and nothing else: what they need but don't show in
+/// the song is in the text, and hidden.
+#[test]
+fn a_copy_hides_what_its_bars_do_not_show() {
+    let song = read(include_str!("../fixtures/twinkle.atex"))
+        .unwrap()
+        .score;
+    let written = copy(&song, 0..=0, 1..=2);
+    assert_eq!(
+        written.text,
+        r#"\defaultBarNumberDisplay hide
+\tempo (96 "" 0 hide)
+
+\track "Guitar" { instrument acousticguitarsteel }
+\tuning (E4 B3 G3 D3 A2 E2) { hide }
+\chord ("F" 1 1 2 3 3 1) { showDiagram false }
+\chord ("C" 0 1 0 2 3 x) { showDiagram false }
+\lyrics "lit-tle star, How I won-der"
+:4 2.3.4{ch "F"} 2.3 :2 0.3.2{ch "C"} |
+:4 3.4 3.4 2.4 2.4 |
+"#
+    );
+    let all = Hidden {
+        tempo: true,
+        tuning: true,
+        bar_numbers: true,
+    };
+    let read_back = read(&written.text).unwrap();
+    assert_eq!(read_back.hidden, all);
+    assert_eq!(read_back.score.initial_tempo, 96.0, "hidden, but there");
+    let chords = &read_back.score.tracks[0].chords;
+    assert!(
+        chords
+            .iter()
+            .all(|c| !c.name.is_empty() && c.frets.is_empty())
+    );
+    // A song shows its tempo where it starts and where it changes.
+    let tempo = |bars| {
+        let song = read(include_str!("../fixtures/two-guitars.atex"))
+            .unwrap()
+            .score;
+        read(&copy(&song, 0..=0, bars).text).unwrap().hidden.tempo
+    };
+    assert_eq!(
+        [0..=0, 1..=1, 3..=3, 4..=4].map(tempo),
+        [false, true, false, true]
+    );
+    // And a whole song that is saved hides nothing.
+    assert_eq!(read(&write(&song).text).unwrap().hidden, Hidden::default());
+}
+
+/// Nothing in it can end the code block it is pasted into.
+#[test]
+fn a_copy_stays_in_its_code_block() {
+    let song = read("\\track \"```\" \\section \"```\" 3.3{txt \"```\\n```\"} | 3.3").unwrap();
+    let text = copy(&song.score, 0..=0, 0..=1).text;
+    assert!(text.contains("```"));
+    assert!(
+        text.lines().all(|l| !l.trim_start().starts_with("```")),
+        "{text}"
+    );
 }
 
 #[test]

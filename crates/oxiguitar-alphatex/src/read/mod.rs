@@ -25,7 +25,7 @@ use oxiguitar_model::{
 use crate::log::{Log, place};
 use crate::names::{self, Sign};
 use crate::parser::{self, Parser, Tag, What, Word};
-use crate::{Fault, Imported, drums, grammar};
+use crate::{Fault, Hidden, Imported, drums, grammar};
 
 /// More tracks, bars (counted for every staff) or beats than any song has: a
 /// short text can ask for billions (`*999999999`).
@@ -48,9 +48,10 @@ pub(crate) fn score(text: &str) -> Result<Imported, Fault> {
     if reader.masters.is_empty() {
         reader.open_bar(0)?;
     }
-    let (score, log) = finish::score(reader);
+    let (score, hidden, log) = finish::score(reader);
     Ok(Imported {
         score,
+        hidden,
         log: log.into_entries(),
     })
 }
@@ -112,6 +113,7 @@ struct StaffState {
     written: Option<Written>,
     /// The tuning is the text's own, not the instrument's.
     own_tuning: bool,
+    hides_tuning: bool,
     /// The strings are settled: the instrument's or its own.
     tuned: bool,
     /// Semitones it is written above where it sounds, if the text says.
@@ -174,6 +176,7 @@ struct Reader {
     log: Log,
     /// The header and the bars of a page.
     song: Score,
+    hidden: Hidden,
     masters: Vec<MasterBar>,
     tracks: Vec<TrackState>,
 
@@ -614,6 +617,11 @@ impl Reader {
                 self.song.layout = layout(word)?;
                 return Ok(());
             }
+            "defaultbarnumberdisplay" => {
+                self.hidden.bar_numbers = word.text(0)?.eq_ignore_ascii_case("hide");
+                self.looks();
+                return Ok(());
+            }
             _ => {
                 self.looks();
                 return Ok(());
@@ -675,6 +683,7 @@ impl Reader {
     fn tuning(&mut self, tag: &Tag) -> Result<(), Fault> {
         let word = &tag.word;
         let mut strings: Vec<Pitch> = Vec::new();
+        let mut hides = tag.properties.iter().any(|p| p.name == "hide");
         for i in 0..word.values.len() {
             let text = word.text(i)?;
             if ["piano", "none", "voice"].contains(&text.to_lowercase().as_str()) {
@@ -688,7 +697,10 @@ impl Reader {
             match names::pitch(text).and_then(|(key, _)| u8::try_from(key).ok()) {
                 Some(key) if key <= 127 => strings.push(Pitch(key)),
                 // Older texts end with the tuning's name, or "hide".
-                _ if text == "hide" || (i + 1 == word.values.len() && i > 0) => self.looks(),
+                _ if text == "hide" || (i + 1 == word.values.len() && i > 0) => {
+                    hides |= text == "hide";
+                    self.looks();
+                }
                 _ => {
                     return Err(Fault::new(
                         word.place(i),
@@ -708,6 +720,7 @@ impl Reader {
         }
         let staff = self.state();
         staff.own_tuning = true;
+        staff.hides_tuning = hides;
         staff.tuned = true;
         staff.staff.tuning = strings;
         Ok(())
@@ -819,12 +832,19 @@ impl Reader {
                 let bpm = word.number(0)?;
                 let mut label = "";
                 let mut part = 0.0;
+                let mut hide = false;
                 for (i, value) in word.values.iter().enumerate().skip(1) {
                     match &value.what {
                         What::Number(n) => part = *n,
-                        What::Word(w) | What::Quoted(w) if w == "hide" => self.looks(),
+                        What::Word(w) if w == "hide" => hide = true,
                         _ => label = word.text(i)?,
                     }
+                }
+                if hide {
+                    self.looks();
+                }
+                if bar == 0 && part == 0.0 {
+                    self.hidden.tempo = hide;
                 }
                 self.tempo(Moment::Part(bar, part), bpm, label);
             }

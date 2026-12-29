@@ -11,10 +11,10 @@ use oxiguitar_model::{
 
 use super::{At, Moment, Reader, StaffBar, StaffState, TrackState, Written, exact};
 use crate::log::{Log, place};
-use crate::lyrics;
 use crate::names::Sign;
+use crate::{Hidden, lyrics};
 
-pub(super) fn score(mut reader: Reader) -> (Score, Log) {
+pub(super) fn score(mut reader: Reader) -> (Score, Hidden, Log) {
     trim(&mut reader);
     let bars = reader.masters.len();
     for track in &mut reader.tracks {
@@ -28,6 +28,12 @@ pub(super) fn score(mut reader: Reader) -> (Score, Log) {
         master.key_signature = key;
     }
     moments(&mut reader);
+    let staves = || reader.tracks.iter().flat_map(|t| &t.staves);
+    let mut fretted = staves().filter(|s| !s.staff.tuning.is_empty()).peekable();
+    let hidden = Hidden {
+        tuning: fretted.peek().is_some() && fretted.all(|s| s.hides_tuning),
+        ..reader.hidden
+    };
     let Reader {
         mut log,
         song,
@@ -45,7 +51,7 @@ pub(super) fn score(mut reader: Reader) -> (Score, Log) {
         tracks,
         ..song
     };
-    (score, log)
+    (score, hidden, log)
 }
 
 /// Takes the bars off the end that say nothing: a last `|` or a tag about

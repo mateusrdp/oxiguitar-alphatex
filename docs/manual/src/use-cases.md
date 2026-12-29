@@ -14,6 +14,8 @@ If you select only some beats, you get the bars they are in. With nothing select
 
 The copy stands on its own: it starts with the tuning, the tempo, the time signature and the key those bars have in the song. It has the words and chords of those bars only, and a note tied to one you didn't copy is struck again. The title stays behind.
 
+Where the text is shown as a score, you see those bars and nothing else. The tuning, the tempo and the chord shapes are written in it, but hidden. To show one of them, delete its `hide`.
+
 It works while the song plays, too.
 
 ### In an Obsidian note

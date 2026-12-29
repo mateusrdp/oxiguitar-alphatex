@@ -45,6 +45,8 @@ What the reader makes of the text is the score again, wherever alphaTex can hold
 
 A selection becomes whole bars: alphaTex has no place for half of one. `excerpt` makes a song of them, with the tempo, time, key, tuning and capo that hold where they start. Ties and bar repeats that point outside become notes; words and chords from outside are dropped, and the header too.
 
+Pasted into a note, a copy has to show those bars and nothing else, and still have all they need (Mateus, 29 Dec 2026). So what the song doesn't show on them is written and hidden, in alphaTex's own words: `\tuning (…) { hide }`, `\tempo (96 "" 0 hide)` unless the first bar has a tempo mark of its own, `showDiagram false` on the chords, and `\defaultBarNumberDisplay hide`, since the numbers would start at 1. The library tells a program that draws the text what is hidden (`Hidden`); OxiGuitar itself, which has no place for it, shows its page as always.
+
 ## Tests
 
 - `tests/language.rs`: what each part of the language reads as. `tests/read_write.rs`: scores and texts that come back the same, and the losses. `tests/copy.rs`: the copy tool. `tests/damaged_files.rs` and `fuzz/`: damaged texts.

@@ -22,11 +22,14 @@ use oxiguitar_model::{
 use crate::log::{Log, place};
 use crate::names::{self, Sign};
 use crate::read::is_blank;
-use crate::{Written, lyrics};
+use crate::{Hidden, Written, lyrics};
 
-pub(crate) fn text(score: &Score) -> Written {
+/// Writes `score`: a whole song, or with `copy` some bars that hide what it
+/// says.
+pub(crate) fn text(score: &Score, copy: Option<Hidden>) -> Written {
     let mut writer = Writer {
         score,
+        copy,
         out: String::new(),
         log: Log::default(),
         marks: HashMap::new(),
@@ -44,6 +47,8 @@ type At = [usize; 5];
 
 struct Writer<'a> {
     score: &'a Score,
+    /// It is a copy of some bars, and what is hidden of it.
+    copy: Option<Hidden>,
     out: String,
     log: Log,
     /// Properties that beats carry for the whole song, such as a tempo.
@@ -137,7 +142,15 @@ impl Writer<'_> {
             Some(c) => (c.bpm, &c.label),
             None => (bpm, &self.score.tempo_label),
         };
-        self.tag("tempo", &tempo(bpm, label, None));
+        let hidden = self.copy.unwrap_or_default();
+        if hidden.bar_numbers {
+            self.tag("defaultBarNumberDisplay", "hide");
+        }
+        if hidden.tempo {
+            self.tag("tempo", &format!("({bpm} {} 0 hide)", quoted(label)));
+        } else {
+            self.tag("tempo", &tempo(bpm, label, None));
+        }
     }
 
     /// Finds a beat for what happens inside bars: alphaTex has fermatas only
@@ -268,10 +281,12 @@ impl Writer<'_> {
             self.tag("staff", &format!("{{ {} }}", shown.join(" ")));
         }
         let guitar = matches!(track.instrument.midi_program, 24..=31);
+        let hidden = self.copy.is_some_and(|h| h.tuning);
         if fretted {
-            if !guitar || staff.tuning != Staff::standard_guitar_tuning() {
+            if hidden || !guitar || staff.tuning != Staff::standard_guitar_tuning() {
                 let strings: Vec<String> = staff.tuning.iter().map(|p| string_name(*p)).collect();
-                self.tag("tuning", &format!("({})", strings.join(" ")));
+                let hide = if hidden { " { hide }" } else { "" };
+                self.tag("tuning", &format!("({}){hide}", strings.join(" ")));
             }
         } else if !drums && !has_notes(staff) {
             // Notes would say that they are pitches.
@@ -375,7 +390,8 @@ impl Writer<'_> {
             if chord.first_fret > 1 {
                 properties.push(format!("firstFret {}", chord.first_fret));
             }
-            if chord.frets.is_empty() {
+            // The song shows its diagrams at its start, not on its bars.
+            if chord.frets.is_empty() || self.copy.is_some() {
                 properties.push("showDiagram false".to_owned());
             }
             arguments = format!("({arguments})");

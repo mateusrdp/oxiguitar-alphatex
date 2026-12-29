@@ -28,8 +28,9 @@ mod read;
 mod write;
 
 use std::fmt;
+use std::ops::RangeInclusive;
 
-use oxiguitar_model::Score;
+use oxiguitar_model::{MasterBar, Ratio, Score};
 
 pub use excerpt::excerpt;
 pub use grammar::tags;
@@ -40,8 +41,24 @@ pub use log::Entry;
 pub struct Imported {
     /// The score.
     pub score: Score,
+    /// What the text asks not to be shown.
+    pub hidden: Hidden,
     /// What the text says that the score can't hold.
     pub log: Vec<Entry>,
+}
+
+/// What a text asks not to be shown, for programs that draw it: a score says
+/// how it sounds and reads, not what a drawing of it leaves out. A copy of
+/// some bars ([`copy()`]) hides all of it, so that it looks like the bars
+/// alone.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Hidden {
+    /// The tempo it starts in: `\tempo (96 "" 0 hide)`.
+    pub tempo: bool,
+    /// Every tuning: `\tuning (…) { hide }`.
+    pub tuning: bool,
+    /// The numbers of the bars: `\defaultBarNumberDisplay hide`.
+    pub bar_numbers: bool,
 }
 
 /// A score written as alphaTex.
@@ -94,7 +111,22 @@ pub fn read(text: &str) -> Result<Imported, ReadError> {
 
 /// Writes a score as alphaTex.
 pub fn write(score: &Score) -> Written {
-    write::text(score)
+    write::text(score, None)
+}
+
+/// Bars `bars` of tracks `tracks` as a text that stands on its own, both
+/// counted from 0. All that those bars need is in it, and what the song
+/// doesn't show on them is hidden: drawn, it is these bars and nothing else.
+pub fn copy(score: &Score, tracks: RangeInclusive<usize>, bars: RangeInclusive<usize>) -> Written {
+    let first = score.master_bars.get(*bars.start());
+    let marked = |m: &MasterBar| m.tempo_changes.iter().any(|c| c.position == Ratio::ZERO);
+    let hidden = Hidden {
+        // A song shows its tempo where it starts and where it changes.
+        tempo: *bars.start() > 0 && !first.is_some_and(marked),
+        tuning: true,
+        bar_numbers: true,
+    };
+    write::text(&excerpt(score, tracks, bars), Some(hidden))
 }
 
 /// Something wrong at a byte of the text.
