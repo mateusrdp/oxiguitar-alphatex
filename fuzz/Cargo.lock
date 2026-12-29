@@ -119,14 +119,14 @@ dependencies = [
 
 [[package]]
 name = "oxiguitar-alphatex"
-version = "0.0.0"
+version = "1.0.0"
 dependencies = [
  "oxiguitar-model",
 ]
 
 [[package]]
 name = "oxiguitar-alphatex-fuzz"
-version = "0.0.0"
+version = "1.0.0"
 dependencies = [
  "libfuzzer-sys",
  "oxiguitar-alphatex-plugin",
@@ -134,7 +134,7 @@ dependencies = [
 
 [[package]]
 name = "oxiguitar-alphatex-plugin"
-version = "0.0.0"
+version = "1.0.0"
 dependencies = [
  "oxiguitar-alphatex",
  "oxiguitar-model",

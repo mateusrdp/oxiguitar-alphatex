@@ -8,6 +8,8 @@ the release notes.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-29
+
 ### Added
 
 - **Opening and saving alphaTex**: `alphatex.oxp` opens and saves `.atex` and `.alphatex` files, the text format of [alphaTab](https://alphatab.net) (by Daniel Kuschny and contributors). It reads the whole language: tracks, staves, voices, drums, every note and beat effect, lyrics, chords, repeats and jumps. What has no place in a score is named in the import log, and a mistake in the text is shown with its line and column. What it writes opens again as the same score, in alphaTab too.

@@ -2,7 +2,7 @@
   "interface": "3.3",
   "id": "oxiguitar.alphatex",
   "name": "alphaTex",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "description": "Reads and writes alphaTex (.atex, .alphatex), the text format of alphaTab, and copies bars as alphaTex.",
   "authors": ["Mateus Rocha de Paula", "The OxiGuitar contributors"],
   "license": "GPL-3.0-or-later",
