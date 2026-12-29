@@ -1,11 +1,26 @@
 # Features and their tests
 
-Every feature of this repository and the tests that check it.
-`python3 scripts/test-all.py` runs them and checks that every row names a
-test that exists. A new feature or plugin comes with its tests and a row
-here, in the same pull request. How the Tests column is written, and what
-goes into `tests/suite.json`, is on the Testing page of OxiGuitar's manual
-(docs/manual/src/testing.md in the OxiGuitar repository).
+Everything the alphaTex plugin does, and the tests that check it. The test names are the ones `cargo test` prints; a `stage:` is a step of `scripts/test-all.py`. The script fails when a feature here names no test, or names a test that doesn't exist, so a new feature gets its row and its tests in the same pull request (the [Testing](testing.md) page says how to run them, on your own files too).
 
-| Feature | Tests |
-| --- | --- |
+The songs the tests use (`fixtures/`) were written for them.
+
+| Feature | What it does | Tests |
+| --- | --- | --- |
+| Copy as alphaTex | Puts the selected bars on the clipboard as alphaTex: the page's right-click menu, on one track or several, while the song plays too. Beats copy the bars they are in, a caret its bar. | `copy::a_selection_is_whole_bars`, `copy::the_plugin_has_the_tool`, `copy::the_footer_says_what_was_copied`, `contract::copying_is_on_the_page_s_menu` |
+| Copies that stand alone | The copy starts with the tuning, tempo, time and key its bars have in the song, with their words and chords only; ties and repeat signs that point outside it become notes. | `copy::the_copied_bars_read_back_alone`, `copy::a_tie_to_a_note_left_behind_is_struck`, `copy::only_the_words_and_chords_of_those_bars`, `copy::bars_past_the_end_are_left_out` |
+| Recognises alphaTex | A text starting with one of the language's tags, a comment or a duration; other files, LaTeX and LilyPond ones too, are left alone. | `contract::every_tag_starts_an_alphatex_file`, `contract::other_files_are_left_alone`, `corpus::alphatex_files_are_recognised_by_their_contents` |
+| Notes and rests | Frets, pitches with their spelling, drums by name and number, chords, muted and tied notes. | `language::string_1_is_the_highest`, `language::pitched_notes_and_drums`, `language::a_tie_takes_the_fret_before`, `names::tests::pitches_and_their_spelling`, `drums::tests::drums_by_name_and_number`, `drums::tests::every_articulation_is_a_general_midi_key`, `lexer::tests::notes_are_numbers_and_dots`, `lexer::tests::decimals_are_joined_when_asked` |
+| Durations | Values, dots, tuplets, repeated beats; a duration lasts until the next one. | `language::a_duration_lasts_until_the_next` |
+| Effects on notes | Bends, slides, hammer-ons, vibrato, harmonics, palm mutes, ghost notes, accents, staccato, let ring, trills, fingerings. | `language::notes_have_their_effects`, `read::beats::tests::harmonics_sound_where_their_nodes_do` |
+| Marks on beats | Grace notes, dynamics, hairpins, texts, chords, the whammy bar, strums and pick strokes, ottavas. | `language::beats_have_their_marks`, `read::beats::tests::strums_take_the_nearest_value` |
+| Bars | Time and key signatures, clefs, tempos, sections, repeats, endings, jumps, double bars, bar repeats. | `language::bars_have_their_tags`, `language::a_simile_holds_what_it_repeats` |
+| Tracks | Names, instruments, volume, pan, tunings, capos, several staves and voices, notation, tablature or both. | `language::tracks_staves_and_voices`, `language::an_unknown_instrument_is_a_piano_and_said`, `names::tests::instruments_by_name_and_program` |
+| Lyrics and the header | Title, artist and the rest; lyrics keep each syllable on its note, in both ways of writing them. | `language::lyrics_and_the_header`, `lyrics::tests::alphatex_s_syntax`, `lyrics::tests::syllables_keep_their_beats`, `lyrics::tests::a_text_that_means_the_same_stays_as_written`, `lexer::tests::texts_and_their_escapes` |
+| Mistakes have a place | An error says the line and the column. | `language::mistakes_say_where_they_are`, `lexer::tests::comments_and_tags` |
+| Writes alphaTex | What is written reads back as the same score, and saving it again changes nothing. | `read_write::songs_come_back_as_they_were`, `read_write::what_happens_inside_bars_goes_on_its_beat`, `read_write::empty_bars_and_songs_stay`, `read_write::a_pitch_on_a_tablature_finds_a_string`, `names::tests::every_value_has_a_word_that_reads_back` |
+| A text to read | A line for each bar; durations, dynamics and tags only where they change. | `read_write::the_text_is_one_to_read`, `read_write::dynamics_are_written_where_they_change` |
+| Names what it leaves out | Each kind of loss once, counted, in the import log and before saving. | `log::tests::one_entry_per_kind_counted`, `read_write::what_alphatex_lacks_is_named` |
+| Damaged texts | Texts cut short or changed are refused or read, and what reads writes, never a panic; a text that claims to be enormous is refused; bytes that aren't UTF-8 cost their characters only. | `damaged_files::texts_cut_short_never_panic`, `damaged_files::texts_with_characters_changed_never_panic`, `damaged_files::what_is_not_utf_8_costs_its_characters_only`, `language::a_song_that_asks_for_too_much_is_refused` |
+| Your alphaTex files | Every alphaTex file of the corpus reads into a score that holds together and crosses the plugin interface unchanged, settles after one trip, and gives copies that read. | `corpus::every_corpus_alphatex_file_reads` |
+| Through the newest OxiGuitar | Every corpus file the newest OxiGuitar release opens (with the Guitar Pro plugin) saves as `.atex` through its `oxiguitar-cli`, reads back, and settles: the third trip changes nothing the second wrote. | `stage:corpus through the core` |
+| A working plugin file | The `.oxp` file keeps the plugin contract, with this repository's SDK version and with the newest release of OxiGuitar. | `contract::the_plugin_file_keeps_the_contract`, `oxiguitar_plugin_checks::the_manifest_matches_the_plugin`, `stage:contract (latest core)` |
