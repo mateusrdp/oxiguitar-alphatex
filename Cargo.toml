@@ -1,0 +1,84 @@
+# oxiguitar-alphatex: the alphaTex format plugin for OxiGuitar. One plugin
+# file, alphatex.oxp, reading and writing alphaTex (.atex) and copying bars as
+# alphaTex. The language itself is crates/oxiguitar-alphatex, a library of its
+# own so that other programs can have it without the plugin around it.
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+# The fuzz target (nightly Rust, see fuzz/README.md) has a workspace and
+# lock file of its own.
+exclude = ["fuzz"]
+
+[workspace.package]
+# 0.0.0 until the first release: the Release button makes it 1.0.0.
+version = "1.0.0"
+edition = "2024"
+# Rust from rustup, raised only when something needs it (CONTRIBUTING.md).
+rust-version = "1.99"
+license = "GPL-3.0-or-later"
+authors = ["Mateus Rocha de Paula", "The OxiGuitar contributors"]
+repository = "https://github.com/mateusrdp/oxiguitar-alphatex"
+publish = false
+
+[workspace.dependencies]
+# OxiGuitar's SDK and score model, from its repository at the tag of its
+# newest release (the plugin interface the manifest asks for). Nothing of
+# OxiGuitar's is on crates.io.
+oxiguitar-model = { git = "https://github.com/mateusrdp/oxiguitar", tag = "v1.0.0" }
+oxiguitar-plugin = { git = "https://github.com/mateusrdp/oxiguitar", tag = "v1.0.0" }
+oxiguitar-plugin-test = { git = "https://github.com/mateusrdp/oxiguitar", tag = "v1.0.0" }
+
+# Plugins deny `unsafe` rather than forbid it: `export_plugin!` allows it on
+# the two attributes it generates, and nowhere else.
+[workspace.lints.rust]
+unsafe_code = "deny"
+missing_docs = "warn"
+rust_2018_idioms = { level = "warn", priority = -1 }
+unreachable_pub = "warn"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+dbg_macro = "warn"
+todo = "warn"
+
+[profile.release]
+# Small files. Keep the default `panic = "unwind"`: a panic is then caught
+# and the plugin withdrawn instead of closing OxiGuitar.
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
+
+[package]
+name = "oxiguitar-alphatex-plugin"
+description = "The OxiGuitar format plugin for alphaTex: reads and writes .atex files, and copies bars as alphaTex."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lib]
+# An ordinary library for tests, and alphatex.oxp when built with
+# `--features oxp --crate-type cdylib` (build-oxp.sh, oxiguitar-plugin-test).
+crate-type = ["lib"]
+
+[features]
+oxp = []
+
+[dependencies]
+oxiguitar-alphatex = { path = "crates/oxiguitar-alphatex" }
+oxiguitar-plugin.workspace = true
+# What a tool's options come as.
+serde_json = "1"
+# The reader reads into the core's model and converts it for the plugin interface.
+oxiguitar-model = { workspace = true, features = ["wire"] }
+
+[dev-dependencies]
+# The contract suite (tests/contract.rs): builds the .oxp file and checks it
+# through OxiGuitar's own plugin host.
+oxiguitar-plugin-test.workspace = true
+
+[lints]
+workspace = true

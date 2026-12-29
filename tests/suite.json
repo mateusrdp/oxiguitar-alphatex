@@ -1,5 +1,10 @@
 {
   "repository": "mateusrdp/oxiguitar-alphatex",
-  "plugins": [],
-  "stages": []
+  "plugins": [
+    {"name": "alphatex", "package": "oxiguitar-alphatex-plugin", "library": "oxiguitar_alphatex_plugin"}
+  ],
+  "corpus": {
+    "uses": true,
+    "through_core": {"extensions": ["atex", "alphatex"], "write_as": ["atex"], "readers": ["guitarpro"]}
+  }
 }
