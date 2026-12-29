@@ -1,0 +1,14 @@
+\title "Twinkle, Twinkle, Little Star"
+\music "Traditional"
+\tempo 96
+.
+\track "Guitar" { instrument acousticguitarsteel }
+\staff { score tabs }
+\chord ("C" 0 1 0 2 3 x)
+\chord ("F" 1 1 2 3 3 1)
+\lyrics "Twin-kle, twin-kle, lit-tle star, How I won-der what you are."
+\section "Verse"
+:4 3.5{ch "C"} 3.5 0.3 0.3 |
+2.3{ch "F"} 2.3 0.3.2{ch "C"} |
+:4 3.4 3.4 2.4 2.4 |
+0.4 0.4 3.5.2{v} |
